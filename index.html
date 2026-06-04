@@ -94,11 +94,18 @@
         <img src="assets/logo.png" alt="Avfour Logo" class="nav-logo-img" />
         <span>Avfour</span>
       </div>
-      <ul class="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#portfolio">Works</a></li>
-        <li><a href="#projects">Projects</a></li>
-      </ul>
+      <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-dropdown" id="navDropdown">
+        <a href="collection.html" class="nav-dropdown-item collection" onclick="sessionStorage.setItem('skipToMain', 'true');">Collection</a>
+        <a href="#about" class="nav-dropdown-item">About</a>
+        <a href="#portfolio" class="nav-dropdown-item">Works</a>
+        <a href="#projects" class="nav-dropdown-item">Projects</a>
+        <a href="page2.html" class="nav-dropdown-item support" onclick="sessionStorage.setItem('skipToMain', 'true');">Support Me</a>
+      </div>
     </nav>
 
     <!-- HERO SECTION -->

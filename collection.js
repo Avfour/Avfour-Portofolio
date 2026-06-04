@@ -53,21 +53,35 @@ if (track) {
     `<div class="design-gallery-item"><img src="${src}" alt="" loading="lazy" /></div>`
   ).join('');
 
-  let pos = 0;
-  const speed = 0.4;
+  const wrap = track.closest('.design-gallery-wrap');
+  makeDraggable2(wrap);
+}
 
-  function getItemW() {
-    const item = track.querySelector('.design-gallery-item');
-    return item ? item.offsetWidth + 12 : 252;
-  }
+function makeDraggable2(wrap) {
+  let isDown = false, startX = 0, scrollLeft = 0;
 
-  function galleryTick() {
-    pos += speed;
-    if (pos >= getItemW() * designAssets.length) pos = 0;
-    track.style.transform = `translateX(-${pos}px)`;
-    requestAnimationFrame(galleryTick);
-  }
-  requestAnimationFrame(galleryTick);
+  wrap.addEventListener('mousedown', (e) => {
+    isDown = true;
+    wrap.classList.add('dragging');
+    startX = e.pageX - wrap.offsetLeft;
+    scrollLeft = wrap.scrollLeft;
+  });
+
+  window.addEventListener('mouseup', () => { isDown = false; wrap.classList.remove('dragging'); });
+  wrap.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    wrap.scrollLeft = scrollLeft - (e.pageX - wrap.offsetLeft - startX) * 1.5;
+  });
+
+  wrap.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].pageX - wrap.offsetLeft;
+    scrollLeft = wrap.scrollLeft;
+  }, { passive: true });
+
+  wrap.addEventListener('touchmove', (e) => {
+    wrap.scrollLeft = scrollLeft - (e.touches[0].pageX - wrap.offsetLeft - startX) * 1.5;
+  }, { passive: true });
 }
 
 // WEDDING CAROUSEL DRAG

@@ -323,6 +323,25 @@ body {
   transform: scale(1.06);
 }
 
+.design-gallery-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
+  border-radius: 4px;
+  cursor: grab;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.design-gallery-wrap::-webkit-scrollbar { display: none; }
+.design-gallery-wrap.dragging { cursor: grabbing; }
+
+.design-gallery-track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+}
+
 /* WEDDING SERIES LABEL */
 .wedding-series-label {
   font-family: 'Space Mono', monospace;

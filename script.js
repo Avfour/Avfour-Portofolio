@@ -225,16 +225,56 @@ filterBtns.forEach(btn => {
   });
 });
 
-// SMOOTH SCROLL navbar
-document.querySelectorAll('.nav-links a').forEach(link => {
+// HAMBURGER MENU & DROPDOWN
+const navHamburger = document.getElementById('navHamburger');
+const navDropdown = document.getElementById('navDropdown');
+
+navHamburger.addEventListener('click', (e) => {
+  e.stopPropagation();
+  navHamburger.classList.toggle('active');
+  navDropdown.classList.toggle('visible');
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.navbar')) {
+    navHamburger.classList.remove('active');
+    navDropdown.classList.remove('visible');
+  }
+});
+
+// Close dropdown when clicking on a link
+document.querySelectorAll('.nav-dropdown-item').forEach(link => {
   link.addEventListener('click', (e) => {
-    e.preventDefault();
-    const target = document.querySelector(link.getAttribute('href'));
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
+    // Only prevent default for local links (not collection.html)
+    if (link.getAttribute('href').startsWith('#')) {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
     }
+    
+    // Close dropdown
+    navHamburger.classList.remove('active');
+    navDropdown.classList.remove('visible');
   });
 });
+
+// Collection item hover animation
+const collectionItem = document.querySelector('.nav-dropdown-item.collection');
+if (collectionItem) {
+  collectionItem.addEventListener('mouseenter', () => {
+    collectionItem.style.animation = 'none';
+    // Trigger reflow to restart animation
+    void collectionItem.offsetWidth;
+    collectionItem.style.animation = 'zoomIn 0.5s ease-out';
+  });
+  
+  collectionItem.addEventListener('mouseleave', () => {
+    collectionItem.style.animation = 'none';
+  });
+}
 
 // LOGO SCROLL TO HOME
 document.querySelector('.nav-logo').addEventListener('click', () => {
@@ -506,8 +546,9 @@ function showPromoPopup() {
   const popup = document.getElementById('promoPopup');
   const backdrop = document.getElementById('promoBackdrop');
   const track = document.getElementById('promoTrack');
-  if (!popup || !track) return;
+  if (!popup || !backdrop || !track) return;
 
+  // Build slides (duplicate for seamless loop)
   const allSlides = [...designAssets, ...designAssets];
   track.innerHTML = allSlides.map(src =>
     `<div class="promo-slide"><img src="${src}" alt="" loading="lazy" /></div>`
@@ -519,18 +560,21 @@ function showPromoPopup() {
     document.body.style.overflow = 'hidden';
   }, 600);
 
+  // Auto-slide
   let pos = 0;
   const speed = 0.5;
+  let slideW = 0;
   let raf;
 
   function getSlideW() {
     const slide = track.querySelector('.promo-slide');
-    return slide ? slide.offsetWidth : 200;
+    return slide ? slide.offsetWidth + 16 : 320;
   }
 
   function slideTick() {
     pos += speed;
-    const totalW = getSlideW() * designAssets.length;
+    slideW = getSlideW();
+    const totalW = slideW * designAssets.length;
     if (pos >= totalW) pos = 0;
     track.style.transform = `translateX(-${pos}px)`;
     raf = requestAnimationFrame(slideTick);
@@ -541,11 +585,18 @@ function showPromoPopup() {
     cancelAnimationFrame(raf);
     backdrop.classList.remove('visible');
     popup.classList.remove('visible');
-    document.body.style.overflow = '';
+    document.body.style.overflow = 'auto';
   }
 
   document.getElementById('promoClose').onclick = closePopup;
   backdrop.onclick = closePopup;
+  
+  // Close popup when clicking outside the modal (inside popup area)
+  popup.addEventListener('click', (e) => {
+    if (e.target === popup) {
+      closePopup();
+    }
+  });
 }
 
 // CURSOR
@@ -578,7 +629,7 @@ if (!isMobile && cursorDot && cursorRing) {
   }
   animateRing();
 
-  const hoverTargets = document.querySelectorAll('a, button, .masonry-item, .filter-btn, .lb-thumb, .promo-close, .promo-btn-wa, .promo-btn-explore');
+  const hoverTargets = document.querySelectorAll('a, button, .masonry-item, .filter-btn, .lb-thumb');
   hoverTargets.forEach(el => {
     el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
     el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
@@ -589,11 +640,19 @@ if (!isMobile && cursorDot && cursorRing) {
   if (cursorRing) cursorRing.style.display = 'none';
 }
 
-// fade in kalau balik dari page2
-if (document.referrer.includes('page2.html')) {
+// Skip loader & prologue kalau balik dari page2 atau collection
+if (document.referrer.includes('page2.html') || document.referrer.includes('collection.html') || sessionStorage.getItem('skipToMain')) {
+  const loader = document.getElementById('loader');
   const mainWeb = document.getElementById('mainWeb');
   const prologue = document.getElementById('prologue');
+  
+  // Clear the sessionStorage flag
+  sessionStorage.removeItem('skipToMain');
+  
+  // Hide loader and prologue
+  if (loader) loader.style.display = 'none';
   if (prologue) prologue.style.display = 'none';
+  
   if (mainWeb) {
     mainWeb.classList.add('visible');
     mainWeb.style.opacity = '0';
