@@ -1,39 +1,114 @@
-// Custom cursor
-const cursor = document.getElementById('cursor');
+// CURSOR
+const cursorDot = document.getElementById('cursorDot');
 const cursorRing = document.getElementById('cursorRing');
 
-document.addEventListener('mousemove', (e) => {
-  cursor.style.left = e.clientX + 'px';
-  cursor.style.top = e.clientY + 'px';
-  cursorRing.style.left = e.clientX + 'px';
-  cursorRing.style.top = e.clientY + 'px';
-});
+const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
 
-const hoverTargets = document.querySelectorAll('a, .product-image-wrap, button');
-hoverTargets.forEach(el => {
-  el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
-  el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
-});
+if (!isMobile) {
+  let ringX = 0, ringY = 0, dotX = 0, dotY = 0;
 
-// Scroll reveal
-const revealEls = document.querySelectorAll('[data-reveal]');
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('revealed');
-      observer.unobserve(entry.target);
-    }
+  window.addEventListener('mousemove', (e) => {
+    dotX = e.clientX;
+    dotY = e.clientY;
+    cursorDot.style.left = dotX + 'px';
+    cursorDot.style.top = dotY + 'px';
+    cursorDot.style.opacity = '1';
+    cursorRing.style.opacity = '0.4';
   });
-}, { threshold: 0.15 });
 
-revealEls.forEach(el => observer.observe(el));
+  function animateRing() {
+    ringX += (dotX - ringX) * 0.12;
+    ringY += (dotY - ringY) * 0.12;
+    cursorRing.style.left = ringX + 'px';
+    cursorRing.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
 
-// Image click → open preview
-document.getElementById('premiumImgWrap').addEventListener('click', () => {
-  window.location.href = 'https://avfour.github.io/Premium-1-Aurelia/';
+  document.querySelectorAll('a, button, .wedding-card-img-wrap, .design-gallery-item').forEach(el => {
+    el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
+  });
+} else {
+  if (cursorDot) cursorDot.style.display = 'none';
+  if (cursorRing) cursorRing.style.display = 'none';
+}
+
+// SCROLL REVEAL
+document.querySelectorAll('[data-reveal]').forEach(el => {
+  new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('revealed');
+    });
+  }, { threshold: 0.12 }).observe(el);
 });
 
-document.getElementById('standardImgWrap').addEventListener('click', () => {
-  window.location.href = 'https://avfour.github.io/Standart-1-Aurelia/';
+// DESIGN GALLERY AUTO-SLIDE
+const designAssets = Array.from({length: 21}, (_, i) => `assets/design${i+1}.jpg`);
+const track = document.getElementById('designGalleryTrack');
+
+if (track) {
+  const allImgs = [...designAssets, ...designAssets];
+  track.innerHTML = allImgs.map(src =>
+    `<div class="design-gallery-item"><img src="${src}" alt="" loading="lazy" /></div>`
+  ).join('');
+
+  let pos = 0;
+  const speed = 0.4;
+
+  function getItemW() {
+    const item = track.querySelector('.design-gallery-item');
+    return item ? item.offsetWidth + 12 : 252;
+  }
+
+  function galleryTick() {
+    pos += speed;
+    if (pos >= getItemW() * designAssets.length) pos = 0;
+    track.style.transform = `translateX(-${pos}px)`;
+    requestAnimationFrame(galleryTick);
+  }
+  requestAnimationFrame(galleryTick);
+}
+
+// WEDDING CAROUSEL DRAG
+function makeDraggable(carouselId) {
+  const carousel = document.getElementById(carouselId);
+  const wrap = carousel?.closest('.wedding-carousel-wrap');
+  if (!wrap || !carousel) return;
+
+  let isDown = false, startX = 0, scrollLeft = 0;
+
+  wrap.addEventListener('mousedown', (e) => {
+    isDown = true;
+    wrap.classList.add('dragging');
+    startX = e.pageX - wrap.offsetLeft;
+    scrollLeft = wrap.scrollLeft;
+  });
+
+  wrap.addEventListener('mouseleave', () => { isDown = false; wrap.classList.remove('dragging'); });
+  wrap.addEventListener('mouseup', () => { isDown = false; wrap.classList.remove('dragging'); });
+  wrap.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    wrap.scrollLeft = scrollLeft - (e.pageX - wrap.offsetLeft - startX) * 1.5;
+  });
+
+  wrap.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].pageX - wrap.offsetLeft;
+    scrollLeft = wrap.scrollLeft;
+  }, { passive: true });
+
+  wrap.addEventListener('touchmove', (e) => {
+    wrap.scrollLeft = scrollLeft - (e.touches[0].pageX - wrap.offsetLeft - startX) * 1.5;
+  }, { passive: true });
+}
+
+makeDraggable('weddingCarousel');
+
+// WEDDING CARD IMAGE CLICK
+document.querySelectorAll('.wedding-card-img-wrap').forEach(wrap => {
+  wrap.addEventListener('click', () => {
+    const href = wrap.dataset.href;
+    if (href && href !== '#') window.location.href = href;
+  });
 });

@@ -132,6 +132,9 @@ document.getElementById('enterBtn').addEventListener('click', () => {
     setTimeout(() => {
       mainWeb.style.opacity = '1';
     }, 50);
+    setTimeout(() => {
+      showPromoPopup();
+    }, 1200);
   }, 1000);
 });
 
@@ -231,53 +234,6 @@ document.querySelectorAll('.nav-links a').forEach(link => {
       target.scrollIntoView({ behavior: 'smooth' });
     }
   });
-});
-
-const navHamburger = document.getElementById('navHamburger');
-const navDropdown = document.getElementById('navDropdown');
-
-navHamburger.addEventListener('click', (e) => {
-  e.stopPropagation();
-  navDropdown.classList.toggle('open');
-  navHamburger.classList.toggle('open');
-});
-
-document.addEventListener('click', () => {
-  navDropdown.classList.remove('open');
-  navHamburger.classList.remove('open');
-});
-
-navDropdown.querySelectorAll('a').forEach(link => {
-  link.addEventListener('click', () => {
-    navDropdown.classList.remove('open');
-  });
-});
-
-const navCollectionText = document.getElementById('navCollectionText');
-const navCollection = document.getElementById('navCollection');
-const collectionWord = 'COLLECTION';
-const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-let collectionInterval = null;
-
-navCollection.addEventListener('mouseenter', () => {
-  let iteration = 0;
-  clearInterval(collectionInterval);
-  collectionInterval = setInterval(() => {
-    navCollectionText.textContent = collectionWord
-      .split('')
-      .map((letter, i) => {
-        if (i < iteration) return collectionWord[i];
-        return chars[Math.floor(Math.random() * chars.length)];
-      })
-      .join('');
-    if (iteration >= collectionWord.length) clearInterval(collectionInterval);
-    iteration += 0.6;
-  }, 40);
-});
-
-navCollection.addEventListener('mouseleave', () => {
-  clearInterval(collectionInterval);
-  navCollectionText.textContent = '';
 });
 
 // LOGO SCROLL TO HOME
@@ -543,6 +499,55 @@ scrollBottomBtn.addEventListener('click', () => {
   }
 });
 
+// PROMO POPUP
+const designAssets = Array.from({length: 21}, (_, i) => `assets/design${i+1}.jpg`);
+
+function showPromoPopup() {
+  const popup = document.getElementById('promoPopup');
+  const backdrop = document.getElementById('promoBackdrop');
+  const track = document.getElementById('promoTrack');
+  if (!popup || !track) return;
+
+  const allSlides = [...designAssets, ...designAssets];
+  track.innerHTML = allSlides.map(src =>
+    `<div class="promo-slide"><img src="${src}" alt="" loading="lazy" /></div>`
+  ).join('');
+
+  setTimeout(() => {
+    backdrop.classList.add('visible');
+    popup.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+  }, 600);
+
+  let pos = 0;
+  const speed = 0.5;
+  let raf;
+
+  function getSlideW() {
+    const slide = track.querySelector('.promo-slide');
+    return slide ? slide.offsetWidth : 200;
+  }
+
+  function slideTick() {
+    pos += speed;
+    const totalW = getSlideW() * designAssets.length;
+    if (pos >= totalW) pos = 0;
+    track.style.transform = `translateX(-${pos}px)`;
+    raf = requestAnimationFrame(slideTick);
+  }
+  raf = requestAnimationFrame(slideTick);
+
+  function closePopup() {
+    cancelAnimationFrame(raf);
+    backdrop.classList.remove('visible');
+    popup.classList.remove('visible');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('promoClose').onclick = closePopup;
+  backdrop.onclick = closePopup;
+}
+
 // CURSOR
 const cursorDot = document.getElementById('cursorDot');
 const cursorRing = document.getElementById('cursorRing');
@@ -573,7 +578,7 @@ if (!isMobile && cursorDot && cursorRing) {
   }
   animateRing();
 
-  const hoverTargets = document.querySelectorAll('a, button, .masonry-item, .filter-btn, .lb-thumb');
+  const hoverTargets = document.querySelectorAll('a, button, .masonry-item, .filter-btn, .lb-thumb, .promo-close, .promo-btn-wa, .promo-btn-explore');
   hoverTargets.forEach(el => {
     el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
     el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
