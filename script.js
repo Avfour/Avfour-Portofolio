@@ -4,6 +4,27 @@ const loaderBar = document.getElementById('loaderBar');
 const loaderPercent = document.getElementById('loaderPercent');
 
 let progress = 0;
+let activeModalClose = null;
+
+function registerModalClose(key, close) {
+  activeModalClose = { key, close };
+  window.history.pushState({ ...(window.history.state || {}), portfolioModal: key }, '', window.location.href);
+}
+
+function closeActiveModal(fromHistory = false) {
+  if (!activeModalClose) return;
+  const { key, close } = activeModalClose;
+  activeModalClose = null;
+  close();
+  if (!fromHistory && window.history.state?.portfolioModal === key) {
+    window.history.back();
+  }
+}
+
+window.addEventListener('popstate', () => closeActiveModal(true));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && activeModalClose) closeActiveModal();
+});
 
 const interval = setInterval(() => {
   progress += Math.random() * 12;
@@ -181,7 +202,7 @@ folderHeaders.forEach(header => {
   header.addEventListener('click', () => {
     const isOpen = folder.classList.contains('open');
     if (!isOpen) {
-      // Close all other folders when opening this one
+      // Tutup folder lain saat membuka folder baru.
       document.querySelectorAll('.folder.open').forEach(openFolder => {
         if (openFolder !== folder) {
           toggleFolder(openFolder, false);
@@ -246,8 +267,8 @@ document.addEventListener('click', (e) => {
 // Close dropdown when clicking on a link
 document.querySelectorAll('.nav-dropdown-item').forEach(link => {
   link.addEventListener('click', (e) => {
-    // Only prevent default for local links (not collection.html)
-    if (link.getAttribute('href').startsWith('#')) {
+    const href = link.getAttribute('href');
+    if (href && href.startsWith('#')) {
       e.preventDefault();
       const target = document.querySelector(link.getAttribute('href'));
       if (target) {
@@ -261,21 +282,6 @@ document.querySelectorAll('.nav-dropdown-item').forEach(link => {
   });
 });
 
-// Collection item hover animation
-const collectionItem = document.querySelector('.nav-dropdown-item.collection');
-if (collectionItem) {
-  collectionItem.addEventListener('mouseenter', () => {
-    collectionItem.style.animation = 'none';
-    // Trigger reflow to restart animation
-    void collectionItem.offsetWidth;
-    collectionItem.style.animation = 'zoomIn 0.5s ease-out';
-  });
-  
-  collectionItem.addEventListener('mouseleave', () => {
-    collectionItem.style.animation = 'none';
-  });
-}
-
 // LOGO SCROLL TO HOME
 document.querySelector('.nav-logo').addEventListener('click', () => {
   const hero = document.getElementById('hero');
@@ -287,7 +293,6 @@ document.querySelector('.nav-logo').addEventListener('click', () => {
 // LIGHTBOX
 const lightbox = document.getElementById('lightbox');
 const lbImg = document.getElementById('lbImg');
-const lbThumbs = document.getElementById('lbThumbs');
 const lbClose = document.getElementById('lbClose');
 const lbPrev = document.getElementById('lbPrev');
 const lbNext = document.getElementById('lbNext');
@@ -301,35 +306,12 @@ function openLightbox(items, index) {
   lightbox.classList.add('active');
   document.body.style.overflow = 'hidden';
   renderLightbox();
-  buildThumbs();
 }
 
 function renderLightbox() {
   const currentImage = currentItems[currentIndex];
   lbImg.src = currentImage.src;
   lbImg.alt = currentImage.alt || 'Portfolio preview';
-  document.querySelectorAll('.lb-thumb').forEach((t, i) => {
-    t.classList.toggle('active', i === currentIndex);
-    if (i === currentIndex) {
-      t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-    }
-  });
-}
-
-function buildThumbs() {
-  lbThumbs.innerHTML = '';
-  currentItems.forEach((item, i) => {
-    const thumb = document.createElement('img');
-    thumb.src = item.src;
-    thumb.classList.add('lb-thumb');
-    if (i === currentIndex) thumb.classList.add('active');
-    thumb.addEventListener('click', (e) => {
-      e.stopPropagation();
-      currentIndex = i;
-      renderLightbox();
-    });
-    lbThumbs.appendChild(thumb);
-  });
 }
 
 function closeLightbox() {
@@ -352,11 +334,6 @@ lbNext.addEventListener('click', (e) => {
   e.stopPropagation();
   currentIndex = (currentIndex + 1) % currentItems.length;
   renderLightbox();
-});
-
-// Close lightbox when clicking on background
-lbThumbs.addEventListener('click', (e) => {
-  e.stopPropagation();
 });
 
 lightbox.addEventListener('click', (e) => {
@@ -406,22 +383,22 @@ document.querySelectorAll('img[src*="assets/"]:not(.nav-logo-img):not(.about-pro
 const projectData = {
   binphotogen: {
     title: 'BinPhotoGen',
-    description: 'This project allows users to upload an image and automatically generate binary code that precisely represents the uploaded image. The system converts visual data into binary format while maintaining its structure and detail. Users can then download the generated binary output for further use.',
-    date: 'build on May 12, 2026',
+    description: 'Project ini bisa mengubah gambar yang kamu upload jadi kode biner dengan tetap menjaga struktur dan detailnya. Hasilnya juga bisa langsung diunduh buat dipakai lagi.',
+    date: 'Dibuat 12 Mei 2026',
     video: 'assets/binphotogen.webm',
     link: 'https://avfour.github.io/BinPhotoGen/'
   },
   frierenxhimmel: {
     title: 'Frieren x Himmel',
-    description: 'Frieren x Himmel is an immersive, front-end web project designed around a dynamic scroll-driven interactive UI/UX. Serving as a visual tribute to Frieren and Hero Himmel, the website utilizes advanced scroll animations and fluid transitions to guide users through their emotional journey and character history. Developed by avfour purely through precise prompting with Gemini, this project demonstrates the power of AI-assisted engineering in building complex, high-fidelity scroll effects that seamlessly blend cinematic storytelling with modern web interactivity.',
-    date: 'build on May 19, 2026',
+    description: 'Project web interaktif yang membawa kisah Frieren dan Himmel lewat animasi scroll serta transisi yang cinematic. Dibuat Avfour dengan bantuan Gemini, project ini jadi eksplorasi seru soal storytelling dan vibe coding.',
+    date: 'Dibuat 19 Mei 2026',
     video: 'assets/frierenxhimmel.webm',
     link: 'https://avfour.github.io/Frieren-x-Himmel-Gemini/'
   },
   escoffier: {
     title: 'Escoffier Delights',
-    description: 'Escoffier Delights is a culinary landing page project designed as a digital food product catalog. Inspired by the classic culinary world of Escoffier, this project transforms traditional themes into a modern visual experience that is friendly, vibrant, and light, thanks to its cartoonish art style. Adopting a semi-minimalist design approach, the page focuses on seamless user navigation, allowing visitors to browse the food product list effortlessly without being distracted by cluttered visual elements.',
-    date: 'build on May 14, 2026',
+    description: 'Landing page katalog makanan yang terinspirasi dari dunia kuliner Escoffier. Tampilannya dibuat modern, cerah, dan fun dengan ilustrasi kartun serta layout simpel biar produk gampang dijelajahi.',
+    date: 'Dibuat 14 Mei 2026',
     video: 'assets/escoffierdelights.webm',
     link: 'https://avfour.github.io/Escoffier-Delights/'
   }
@@ -478,69 +455,57 @@ projectActionBtn.addEventListener('click', () => {
   window.open(currentProjectLink, '_blank', 'noopener noreferrer');
 });
 
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && projectModal.classList.contains('open')) closeProjectModal();
-});
+// SUPPORT AND SOCIAL POPUPS
+const supportModal = document.getElementById('supportModal');
+const tiktokModal = document.getElementById('tiktokModal');
+const telegramModal = document.getElementById('telegramModal');
 
-// SCROLL BUTTONS
-const scrollTopBtn = document.getElementById('scrollTop');
-const scrollBottomBtn = document.getElementById('scrollBottom');
-let scrollAnimationFrame = null;
-
-const scrollToBottom = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-const goToSupportPage = () => {
-  window.location.href = 'page2.html';
-};
-
-function updateScrollButtons() {
-  const atBottom = window.scrollY + window.innerHeight >= document.body.scrollHeight - 10;
-
-  if (window.scrollY > 100) {
-    scrollTopBtn.classList.add('visible');
-    scrollBottomBtn.classList.add('visible');
-
-    if (!atBottom) {
-      scrollBottomBtn.classList.remove('support-mode');
-      scrollBottomBtn.style.width = '40px';
-      scrollBottomBtn.innerHTML = '↓';
-      scrollBottomBtn.onclick = scrollToBottom;
-    } else {
-      scrollBottomBtn.classList.add('support-mode');
-      scrollBottomBtn.style.width = '90px';
-      scrollBottomBtn.innerHTML = 'Support Me';
-      scrollBottomBtn.onclick = goToSupportPage;
-    }
-  } else {
-    scrollTopBtn.classList.remove('visible');
-    scrollBottomBtn.classList.remove('visible', 'support-mode');
-    scrollBottomBtn.style.width = '40px';
-    scrollBottomBtn.innerHTML = '↓';
-    scrollBottomBtn.onclick = scrollToBottom;
-  }
+function openOverlayModal(modal, key) {
+  if (modal.classList.contains('visible')) return;
+  const close = () => {
+    modal.classList.remove('visible');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = 'auto';
+  };
+  modal.classList.add('visible');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  registerModalClose(key, close);
 }
 
-window.addEventListener('scroll', () => {
-  if (scrollAnimationFrame) return;
-  scrollAnimationFrame = requestAnimationFrame(() => {
-    updateScrollButtons();
-    scrollAnimationFrame = null;
+document.getElementById('navSupport').addEventListener('click', () => {
+  navHamburger.classList.remove('active');
+  navDropdown.classList.remove('visible');
+  openOverlayModal(supportModal, 'support');
+});
+
+document.getElementById('tiktokAccountsOpen').addEventListener('click', () => {
+  openOverlayModal(tiktokModal, 'tiktok');
+});
+
+document.getElementById('telegramChannelsOpen').addEventListener('click', () => {
+  openOverlayModal(telegramModal, 'telegram');
+});
+
+[supportModal, tiktokModal, telegramModal].forEach(modal => {
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeActiveModal();
   });
 });
 
-scrollTopBtn.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+tiktokModal.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => closeActiveModal());
 });
 
-scrollBottomBtn.addEventListener('click', () => {
-  if (scrollBottomBtn.classList.contains('support-mode')) {
-    goToSupportPage();
-  } else {
-    scrollToBottom();
-  }
+telegramModal.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => closeActiveModal());
 });
 
 // PROMO POPUP
-const designAssets = Array.from({length: 21}, (_, i) => `assets/design${i+1}.jpg`);
+const designAssets = [
+  ...Array.from({ length: 21 }, (_, i) => `assets/design${i + 1}.jpg`),
+  ...Array.from({ length: 5 }, (_, i) => `assets/design${i + 22}.jpg`)
+];
 
 function showPromoPopup() {
   const popup = document.getElementById('promoPopup');
@@ -555,6 +520,13 @@ function showPromoPopup() {
   ).join('');
 
   setTimeout(() => {
+    const hidePopup = () => {
+      cancelAnimationFrame(raf);
+      backdrop.classList.remove('visible');
+      popup.classList.remove('visible');
+      document.body.style.overflow = 'auto';
+    };
+    registerModalClose('promo', hidePopup);
     backdrop.classList.add('visible');
     popup.classList.add('visible');
     document.body.style.overflow = 'hidden';
@@ -582,10 +554,7 @@ function showPromoPopup() {
   raf = requestAnimationFrame(slideTick);
 
   function closePopup() {
-    cancelAnimationFrame(raf);
-    backdrop.classList.remove('visible');
-    popup.classList.remove('visible');
-    document.body.style.overflow = 'auto';
+    if (activeModalClose?.key === 'promo') closeActiveModal();
   }
 
   document.getElementById('promoClose').onclick = closePopup;
@@ -629,7 +598,7 @@ if (!isMobile && cursorDot && cursorRing) {
   }
   animateRing();
 
-  const hoverTargets = document.querySelectorAll('a, button, .masonry-item, .filter-btn, .lb-thumb');
+  const hoverTargets = document.querySelectorAll('a, button, .masonry-item, .filter-btn');
   hoverTargets.forEach(el => {
     el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
     el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));

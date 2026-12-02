@@ -44,7 +44,10 @@ document.querySelectorAll('[data-reveal]').forEach(el => {
 });
 
 // DESIGN GALLERY AUTO-SLIDE
-const designAssets = Array.from({length: 21}, (_, i) => `assets/design${i+1}.jpg`);
+const designAssets = [
+  ...Array.from({ length: 21 }, (_, i) => `assets/design${i + 1}.jpg`),
+  ...Array.from({ length: 5 }, (_, i) => `assets/design${i + 22}.jpg`)
+];
 const track = document.getElementById('designGalleryTrack');
 
 if (track) {
