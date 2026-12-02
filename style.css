@@ -744,14 +744,21 @@ body {
   inset: 0;
   z-index: 999;
   background: rgba(8, 8, 8, 0.96);
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 2rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
 }
 
 .lightbox.active {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.35s ease;
 }
 
 .lightbox-card {
@@ -766,6 +773,14 @@ body {
   border-radius: 4px;
   background: rgba(12, 10, 12, 0.98);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(232, 158, 184, 0.08);
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.lightbox.active .lightbox-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .lb-main {
@@ -1058,37 +1073,35 @@ a, button, input[type="button"], input[type="submit"],
   cursor: default !important;
 }
 
-.cursor-dot {
+.cursor-star {
   position: fixed;
-  width: 6px;
-  height: 6px;
-  background: var(--pink);
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
   pointer-events: none;
   z-index: 2147483647;
   transform: translate(-50%, -50%);
-  transition: transform 0.1s ease;
+  color: var(--pink);
+  opacity: 0;
+  filter: drop-shadow(0 0 5px rgba(232, 158, 184, 0.55));
+  transition: opacity 0.18s ease, transform 0.22s ease, filter 0.22s ease;
   cursor: none !important;
 }
 
-.cursor-ring {
-  position: fixed;
-  width: 32px;
-  height: 32px;
-  border: 0.5px solid var(--pink);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 2147483647;
-  transform: translate(-50%, -50%);
-  transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
-  opacity: 0.5;
-  cursor: none !important;
+.cursor-star::before {
+  content: '✦';
+  font-size: 19px;
+  line-height: 1;
 }
 
-.cursor-ring.hover {
-  width: 48px;
-  height: 48px;
-  opacity: 0.8;
+.cursor-star.hover {
+  transform: translate(-50%, -50%) scale(1.28) rotate(45deg);
+  filter: drop-shadow(0 0 9px rgba(232, 158, 184, 0.8));
+}
+
+@media (pointer: coarse) {
+  body, body * {
+    cursor: auto !important;
+  }
 }
 
 /* SUPPORT PAGE */
@@ -1422,7 +1435,7 @@ a, button, input[type="button"], input[type="submit"],
 }
 
 .project-modal {
-  display: none;
+  display: flex;
   position: fixed;
   inset: 0;
   z-index: 10000;
@@ -1430,10 +1443,17 @@ a, button, input[type="button"], input[type="submit"],
   align-items: center;
   justify-content: center;
   padding: 2rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
 }
 
 .project-modal.open {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.35s ease;
 }
 
 .project-modal-card {
@@ -1443,9 +1463,9 @@ a, button, input[type="button"], input[type="submit"],
   border: 0.5px solid var(--glass-border);
   border-radius: 8px;
   overflow: hidden;
-  transform: scale(0.85);
+  transform: translateY(14px) scale(0.96);
   opacity: 0;
-  transition: transform 0.35s ease, opacity 0.35s ease;
+  transition: transform 0.4s cubic-bezier(0.2, 0.75, 0.25, 1), opacity 0.35s ease;
 }
 
 .project-modal.open .project-modal-card {
@@ -1620,12 +1640,15 @@ a, button, input[type="button"], input[type="submit"],
   -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s ease;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
 }
 
 .promo-backdrop.visible {
   opacity: 1;
   pointer-events: all;
+  visibility: visible;
+  transition: opacity 0.4s ease;
 }
 
 .promo-popup {
@@ -1638,11 +1661,15 @@ a, button, input[type="button"], input[type="submit"],
   padding: 2rem;
   pointer-events: none;
   opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
 }
 
 .promo-popup.visible {
   opacity: 1;
   pointer-events: all;
+  visibility: visible;
+  transition: opacity 0.4s ease;
 }
 
 .promo-modal {
@@ -1658,13 +1685,15 @@ a, button, input[type="button"], input[type="submit"],
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transform: translateY(20px);
-  transition: transform 0.5s ease;
+  transform: translateY(18px) scale(0.98);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.25, 1), opacity 0.35s ease;
   box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7), 0 0 60px rgba(232, 158, 184, 0.04);
 }
 
 .promo-popup.visible .promo-modal {
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
+  opacity: 1;
 }
 
 .promo-slideshow {
@@ -1846,13 +1875,14 @@ a, button, input[type="button"], input[type="submit"],
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
 .overlay-modal.visible {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.3s ease;
 }
 
 .overlay-modal-card {
@@ -1860,12 +1890,14 @@ a, button, input[type="button"], input[type="submit"],
   border-radius: 8px;
   background: rgba(14, 10, 14, 0.96);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(232, 158, 184, 0.08);
-  transform: translateY(10px) scale(0.98);
-  transition: transform 0.25s ease;
+  transform: translateY(14px) scale(0.97);
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.2, 0.75, 0.25, 1), opacity 0.3s ease;
 }
 
 .overlay-modal.visible .overlay-modal-card {
   transform: translateY(0) scale(1);
+  opacity: 1;
 }
 
 .support-modal-card {

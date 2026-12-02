@@ -25,36 +25,34 @@ body {
 }
 
 /* CURSOR */
-.cursor-dot {
+.cursor-star {
   position: fixed;
-  width: 6px;
-  height: 6px;
-  background: var(--pink);
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
   pointer-events: none;
   z-index: 9999;
   transform: translate(-50%, -50%);
   opacity: 0;
-  transition: opacity 0.3s;
+  color: var(--pink);
+  filter: drop-shadow(0 0 5px rgba(232, 158, 184, 0.55));
+  transition: opacity 0.18s ease, transform 0.22s ease, filter 0.22s ease;
 }
 
-.cursor-ring {
-  position: fixed;
-  width: 28px;
-  height: 28px;
-  border: 0.5px solid var(--pink);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9998;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+.cursor-star::before {
+  content: '✦';
+  font-size: 19px;
+  line-height: 1;
 }
 
-.cursor-ring.hover {
-  width: 44px;
-  height: 44px;
-  opacity: 0.15 !important;
+.cursor-star.hover {
+  transform: translate(-50%, -50%) scale(1.28) rotate(45deg);
+  filter: drop-shadow(0 0 9px rgba(232, 158, 184, 0.8));
+}
+
+@media (pointer: coarse) {
+  body, body * {
+    cursor: auto !important;
+  }
 }
 
 /* HOME BUTTON */

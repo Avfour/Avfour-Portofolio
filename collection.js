@@ -1,37 +1,21 @@
 // CURSOR
-const cursorDot = document.getElementById('cursorDot');
-const cursorRing = document.getElementById('cursorRing');
+const cursorStar = document.getElementById('cursorStar');
 
 const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
 
-if (!isMobile) {
-  let ringX = 0, ringY = 0, dotX = 0, dotY = 0;
-
+if (!isMobile && cursorStar) {
   window.addEventListener('mousemove', (e) => {
-    dotX = e.clientX;
-    dotY = e.clientY;
-    cursorDot.style.left = dotX + 'px';
-    cursorDot.style.top = dotY + 'px';
-    cursorDot.style.opacity = '1';
-    cursorRing.style.opacity = '0.4';
+    cursorStar.style.left = e.clientX + 'px';
+    cursorStar.style.top = e.clientY + 'px';
+    cursorStar.style.opacity = '1';
   });
-
-  function animateRing() {
-    ringX += (dotX - ringX) * 0.12;
-    ringY += (dotY - ringY) * 0.12;
-    cursorRing.style.left = ringX + 'px';
-    cursorRing.style.top = ringY + 'px';
-    requestAnimationFrame(animateRing);
-  }
-  animateRing();
 
   document.querySelectorAll('a, button, .wedding-card-img-wrap, .design-gallery-item').forEach(el => {
-    el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
-    el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
+    el.addEventListener('mouseenter', () => cursorStar.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursorStar.classList.remove('hover'));
   });
 } else {
-  if (cursorDot) cursorDot.style.display = 'none';
-  if (cursorRing) cursorRing.style.display = 'none';
+  if (cursorStar) cursorStar.style.display = 'none';
 }
 
 // SCROLL REVEAL
