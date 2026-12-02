@@ -572,7 +572,9 @@ function showPromoPopup() {
 const cursorStar = document.getElementById('cursorStar');
 
 // Disable custom cursor on mobile devices
-const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+  || window.innerWidth <= 768
+  || !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 if (!isMobile && cursorStar) {
   window.addEventListener('mousemove', (e) => {
@@ -587,6 +589,7 @@ if (!isMobile && cursorStar) {
     el.addEventListener('mouseleave', () => cursorStar.classList.remove('hover'));
   });
 } else {
+  document.documentElement.classList.add('native-cursor');
   if (cursorStar) cursorStar.style.display = 'none';
 }
 

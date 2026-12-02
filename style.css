@@ -1958,3 +1958,144 @@ a, button, input[type="button"], input[type="submit"],
     bottom: 1.2rem;
   }
 }
+
+@media (max-width: 768px) {
+  .hero {
+    min-height: 100svh;
+    height: auto;
+    padding: 6rem 1.25rem 5.5rem;
+  }
+
+  .hero-title {
+    font-size: clamp(64px, 18vw, 100px);
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-sub {
+    letter-spacing: 0.08em;
+  }
+
+  .hero-stats {
+    gap: clamp(0.65rem, 3vw, 1.1rem);
+    margin-top: 1.25rem;
+  }
+
+  .stat-num { font-size: 26px; }
+  .stat-label { font-size: 7px; letter-spacing: 0.12em; }
+  .hero-divider { height: 26px; }
+  .hero-scroll-hint { bottom: 1.25rem; }
+
+  .about {
+    min-height: auto;
+    padding: 3.75rem 1.25rem;
+  }
+
+  .about-profile-wrap { margin-bottom: 1.25rem; }
+  .about-profile-img { width: 190px; height: 190px; }
+  .about-profile-card { margin-top: -1.5rem; padding: 0.75rem 1rem; }
+  .about-profile-card .section-title { font-size: clamp(24px, 7vw, 32px); }
+  .about-bio { font-size: 17px; line-height: 1.7; margin-bottom: 1.35rem; }
+  .about-tags { gap: 0.45rem; }
+  .tag { font-size: 8px; letter-spacing: 0.12em; padding: 7px 10px; }
+
+  .portfolio { padding: 3.5rem 1.1rem 2rem; }
+  .portfolio-header { margin-bottom: 1.5rem; }
+  .portfolio-header .section-title { margin-bottom: 1rem; }
+  .portfolio-filter { gap: 0.45rem; margin-top: 1rem; }
+  .filter-btn { font-size: 8px; letter-spacing: 0.1em; padding: 8px 10px; }
+
+  .portfolio-folders {
+    gap: 0.7rem;
+    padding: 0 1.1rem 2.5rem;
+  }
+
+  .folder-header { padding: 0.9rem 0.85rem; }
+  .folder-header-left { gap: 0.55rem; }
+  .folder-title { font-size: 9px; letter-spacing: 0.1em; }
+  .folder-count { font-size: 8px; letter-spacing: 0.04em; }
+  .folder.open .folder-grid { padding: 0.65rem; }
+  .masonry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .masonry-item img { aspect-ratio: 4 / 5; object-fit: cover; }
+  .item-overlay { padding: 0.55rem; }
+  .item-overlay span { font-size: 7px; letter-spacing: 0.08em; }
+
+  .projects { padding: 3.5rem 1.25rem 3rem; }
+  .projects-inner { gap: 1.25rem; }
+  .project-btn-group { width: 100%; gap: 0.65rem; }
+  .project-btn { width: 100%; padding: 13px 16px; font-size: 9px; letter-spacing: 0.14em; }
+
+  .project-modal { padding: 0.75rem; }
+  .project-modal-card { max-height: 94dvh; overflow-y: auto; }
+  .project-modal-body { gap: 1.15rem; padding: 1.1rem; }
+  .project-video-wrap { flex: 0 0 auto; }
+  .project-info { gap: 0.65rem; }
+  .project-name { font-size: 32px; }
+  .project-description { font-size: 15px; line-height: 1.65; }
+  .project-action-btn { margin-top: 0.4rem; width: 100%; }
+  .project-modal-close { top: 0.55rem; right: 0.65rem; }
+
+  .footer { padding: 2rem 1.25rem; }
+  .footer-socials { gap: 1.35rem; }
+  .collection-float { right: 0.85rem; bottom: 0.85rem; padding: 11px 14px; font-size: 9px; }
+
+  .promo-popup { padding: 0.75rem; }
+  .promo-modal { max-height: 92dvh; overflow-y: auto; }
+  .promo-slideshow { height: 145px; }
+  .promo-content { padding: 1.1rem 1.1rem 1.25rem; gap: 0.7rem; }
+  .promo-title { font-size: clamp(27px, 8vw, 36px); }
+  .promo-desc { font-size: 15px; line-height: 1.6; }
+  .promo-cta { width: 100%; gap: 0.65rem; }
+  .promo-btn-wa, .promo-btn-explore { justify-content: center; padding: 12px 14px; }
+  .promo-close { top: 0.65rem; right: 0.65rem; width: 38px; height: 38px; }
+
+  .overlay-modal { padding: 1rem; }
+
+  .cursor-star,
+  .cursor-star::before {
+    display: none !important;
+  }
+
+  body, body * {
+    cursor: auto !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar { padding: 0.9rem 1rem; }
+  .nav-logo { font-size: 11px; }
+  .nav-logo-img { height: 24px; }
+  .nav-hamburger { gap: 5px; }
+  .nav-hamburger span { width: 21px; }
+
+  .about { padding: 3.25rem 1rem; }
+  .about-profile-img { width: 165px; height: 165px; }
+  .about-bio { font-size: 16px; }
+  .portfolio { padding: 3rem 0.9rem 1.5rem; }
+  .portfolio-folders { padding: 0 0.9rem 2rem; }
+  .folder-count { max-width: 70px; text-align: right; }
+  .masonry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .projects { padding: 3rem 1rem 2.5rem; }
+  .footer-email { font-size: 8px; letter-spacing: 0.08em; }
+}
+
+@media (hover: none), (pointer: coarse), (any-pointer: coarse) {
+  .cursor-star,
+  .cursor-star::before {
+    display: none !important;
+  }
+
+  body, body * {
+    cursor: auto !important;
+  }
+}
+
+.native-cursor,
+.native-cursor * {
+  cursor: auto !important;
+}

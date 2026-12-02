@@ -526,8 +526,61 @@ body {
 
 /* RESPONSIVE */
 @media (max-width: 768px) {
-  .col-section { padding: 5rem 1.5rem; }
-  .home-btn { top: 1.4rem; left: 1.4rem; }
-  .design-gallery-item { width: 180px; height: 240px; }
-  .wedding-card { width: 240px; }
+  .col-hero {
+    height: 80svh;
+    min-height: 500px;
+    max-height: 720px;
+    padding: 5rem 1.25rem 4rem;
+  }
+
+  .col-eyebrow { font-size: 8px; letter-spacing: 0.25em; margin-bottom: 1rem; }
+  .col-hero-title { font-size: clamp(68px, 17vw, 118px); margin-bottom: 0.9rem; }
+  .col-hero-sub { max-width: 320px; line-height: 1.5; letter-spacing: 0.06em; }
+  .col-hero-scroll { bottom: 1.25rem; }
+  .col-hero-scroll .scroll-line { animation: none; height: 24px; }
+  .home-btn { top: 1.1rem; left: 1.1rem; }
+
+  .col-section { padding: 3.5rem 1.1rem; }
+  .col-section-header { gap: 0.75rem; margin-bottom: 2rem; }
+  .col-label { letter-spacing: 0.22em; }
+  .col-section-title { font-size: clamp(34px, 9vw, 48px); }
+  .col-section-desc { font-size: 16px; line-height: 1.7; }
+  .col-wa-btn { min-height: 46px; font-size: 8px; letter-spacing: 0.16em; }
+  .design-gallery-item { width: 155px; height: 205px; }
+  .design-gallery-track { gap: 9px; }
+  .wedding-carousel-wrap { margin: 0 -0.25rem; width: calc(100% + 0.5rem); }
+  .wedding-carousel { gap: 0.9rem; }
+  .wedding-card { width: min(76vw, 260px); gap: 0.75rem; }
+  .wedding-card-cta { gap: 0.5rem; }
+  .wc-btn-preview, .wc-btn-buy { padding: 9px 12px; font-size: 7px; letter-spacing: 0.12em; }
+  .col-footer { padding: 1rem 1.25rem; }
+  .cursor-star,
+  .cursor-star::before { display: none !important; }
+  body, body * { cursor: auto !important; }
+}
+
+@media (max-width: 480px) {
+  .col-hero { height: 76svh; min-height: 460px; padding-inline: 1rem; }
+  .col-section { padding: 3rem 1rem; }
+  .col-section-desc { font-size: 15px; }
+  .design-gallery-item { width: 140px; height: 185px; }
+  .wedding-card { width: 78vw; }
+  .wedding-card-cta { flex-wrap: nowrap; }
+  .wc-btn-preview, .wc-btn-buy { padding-inline: 10px; }
+}
+
+.native-cursor,
+.native-cursor * {
+  cursor: auto !important;
+}
+
+@media (hover: none), (pointer: coarse), (any-pointer: coarse) {
+  .cursor-star,
+  .cursor-star::before {
+    display: none !important;
+  }
+
+  body, body * {
+    cursor: auto !important;
+  }
 }
